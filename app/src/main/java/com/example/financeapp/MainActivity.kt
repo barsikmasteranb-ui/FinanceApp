@@ -19,7 +19,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// Тему делаем internal, как сказано в инструкции
 @Composable
 @Suppress("FunctionNaming")
 internal fun FinanceAppTheme(content: @Composable () -> Unit) {

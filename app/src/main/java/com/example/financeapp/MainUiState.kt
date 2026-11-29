@@ -6,7 +6,7 @@ internal const val INITIAL_BALANCE = 25_000
 // Модель состояния экрана
 internal data class MainUiState(
     val balance: Int = INITIAL_BALANCE,
-    val transactionCount: Int = 0
+    val transactionCount: Int = 0,
 )
 
 // Типы транзакций
@@ -33,10 +33,8 @@ internal fun reduce(
 ): MainUiState = when (event) {
     is MainUiEvent.AddTransaction -> {
         val transaction = event.transaction
-        // Проверка, что сумма положительная
         require(transaction.amount > 0) { "Amount must be positive" }
 
-        // Доход прибавляем, расход отнимаем
         val change = when (transaction.type) {
             TransactionType.INCOME -> transaction.amount
             TransactionType.EXPENSE -> -transaction.amount
