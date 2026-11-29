@@ -94,7 +94,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 
     val composeBom = platform(libs.androidx.compose.bom)
-
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation(composeBom)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

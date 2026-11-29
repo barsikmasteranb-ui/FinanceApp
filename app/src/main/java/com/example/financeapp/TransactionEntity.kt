@@ -10,11 +10,7 @@ internal data class TransactionEntity(
     val type: TransactionType,
     val description: String,
 ) {
-    fun toTransaction(): Transaction = Transaction(
-        amount = amount,
-        type = type,
-        description = description,
-    )
+    fun toTransaction(): Transaction = Transaction(amount = amount, type = type, description = description)
 
     companion object {
         fun fromTransaction(transaction: Transaction): TransactionEntity = TransactionEntity(

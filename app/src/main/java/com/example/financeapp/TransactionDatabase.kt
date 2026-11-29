@@ -8,20 +8,16 @@ import androidx.room.TypeConverters
 
 private const val DATABASE_NAME = "finance.db"
 
-@Database(
-    entities = [TransactionEntity::class],
-    version = 1,
-    exportSchema = false,
-)
+@Database(entities = [TransactionEntity::class], version = 1, exportSchema = false)
 @TypeConverters(TransactionTypeConverter::class)
 internal abstract class TransactionDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
 
     companion object {
-        fun create(context: Context): TransactionDatabase = Room.databaseBuilder(
+        fun open(context: Context, name: String = DATABASE_NAME): TransactionDatabase = Room.databaseBuilder(
             context.applicationContext,
             TransactionDatabase::class.java,
-            DATABASE_NAME,
+            name,
         ).build()
     }
 }
