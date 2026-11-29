@@ -39,10 +39,14 @@ internal class TransactionViewModel(
             }
             uiState = uiState.copy(isSaving = true)
             repository.save(event.transaction) { saved ->
-                uiState = if (saved) nextState else uiState.copy(
-                    isSaving = false,
-                    error = TransactionError.DATABASE_ERROR,
-                )
+                uiState = if (saved) {
+                    nextState
+                } else {
+                    uiState.copy(
+                        isSaving = false,
+                        error = TransactionError.DATABASE_ERROR,
+                    )
+                }
             }
         } else {
             uiState = reduce(uiState, event)
@@ -80,12 +84,15 @@ internal class TransactionViewModel(
                 state
             }
         }
+
         is MainUiEvent.DescriptionChanged -> {
             state.copy(description = event.value, error = null)
         }
+
         is MainUiEvent.TypeChanged -> {
             state.copy(type = event.type, error = null)
         }
+
         is MainUiEvent.AddTransaction -> {
             val transaction = event.transaction
             val nextBalance = state.balance + if (transaction.type == TransactionType.INCOME) {
@@ -104,9 +111,11 @@ internal class TransactionViewModel(
                 isSaving = false,
             )
         }
+
         MainUiEvent.InvalidTransaction -> {
             state.copy(error = TransactionError.INVALID_INPUT)
         }
+
         MainUiEvent.AmountTooLarge -> {
             state.copy(error = TransactionError.AMOUNT_TOO_LARGE)
         }

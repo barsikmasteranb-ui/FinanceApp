@@ -15,20 +15,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Создаем базу данных и репозиторий
         val database = TransactionDatabase.create(this)
         val repository = TransactionRepository(database.transactionDao())
 
         setContent {
             FinanceAppTheme {
-                // Передаем репозиторий во ViewModel через фабрику
                 val viewModel: TransactionViewModel = viewModel(
                     factory = object : ViewModelProvider.Factory {
                         override fun <T : ViewModel> create(modelClass: Class<T>): T {
                             @Suppress("UNCHECKED_CAST")
                             return TransactionViewModel(repository) as T
                         }
-                    }
+                    },
                 )
                 TransactionScreen(viewModel = viewModel)
             }

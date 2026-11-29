@@ -11,12 +11,7 @@ internal class TransactionRepository(
 
     fun load(onResult: (List<Transaction>?) -> Unit) {
         thread {
-            val transactions = try {
-                dao.readAll().map { it.toTransaction() }
-            } catch (t: Throwable) {
-                t.printStackTrace()
-                null
-            }
+            val transactions = runCatching { dao.readAll().map { it.toTransaction() } }.getOrNull()
             mainHandler.post {
                 onResult(transactions)
             }
@@ -25,19 +20,14 @@ internal class TransactionRepository(
 
     fun save(transaction: Transaction, onResult: (Boolean) -> Unit) {
         thread {
-            val result = try {
+            val result = runCatching {
                 dao.insert(TransactionEntity.fromTransaction(transaction))
-                true
-            } catch (t: Throwable) {
-                t.printStackTrace()
-                false
-            }
+            }.isSuccess
             mainHandler.post {
                 onResult(result)
             }
         }
     }
 
-    fun close() {
-    }
+    fun close() = Unit
 }

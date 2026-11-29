@@ -40,7 +40,11 @@ internal fun TransactionScreen(viewModel: TransactionViewModel = viewModel()) {
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            HeaderSection(balance = state.balance, transactionCount = state.transactionCount, isLoading = state.isLoading)
+            HeaderSection(
+                balance = state.balance,
+                transactionCount = state.transactionCount,
+                isLoading = state.isLoading,
+            )
 
             FormSection(
                 state = state,
