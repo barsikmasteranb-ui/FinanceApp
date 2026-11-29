@@ -1,48 +1,36 @@
 package com.example.financeapp
 
-// Начальный баланс
-internal const val INITIAL_BALANCE = 25_000
-
-// Модель состояния экрана
-internal data class MainUiState(
-    val balance: Int = INITIAL_BALANCE,
-    val transactionCount: Int = 0,
-)
-
-// Типы транзакций
 internal enum class TransactionType {
     INCOME,
     EXPENSE,
 }
 
-// Модель самой транзакции
-internal data class Transaction(
-    val type: TransactionType,
-    val amount: Int,
-)
-
-// События, которые приходят от UI
-internal sealed interface MainUiEvent {
-    data class AddTransaction(val transaction: Transaction) : MainUiEvent
+internal enum class TransactionError {
+    INVALID_INPUT,
+    AMOUNT_TOO_LARGE,
 }
 
-// Reducer — чистая функция обновления состояния
-internal fun reduce(
-    state: MainUiState,
-    event: MainUiEvent,
-): MainUiState = when (event) {
-    is MainUiEvent.AddTransaction -> {
-        val transaction = event.transaction
-        require(transaction.amount > 0) { "Amount must be positive" }
+internal data class Transaction(
+    val amount: Int,
+    val type: TransactionType,
+    val description: String,
+)
 
-        val change = when (transaction.type) {
-            TransactionType.INCOME -> transaction.amount
-            TransactionType.EXPENSE -> -transaction.amount
-        }
+internal data class MainUiState(
+    val amount: String = "",
+    val description: String = "",
+    val type: TransactionType = TransactionType.EXPENSE,
+    val balance: Int = 0,
+    val transactionCount: Int = 0,
+    val transactions: List<Transaction> = emptyList(),
+    val error: TransactionError? = null,
+)
 
-        state.copy(
-            balance = state.balance + change,
-            transactionCount = state.transactionCount + 1,
-        )
-    }
+internal sealed interface MainUiEvent {
+    data class AmountChanged(val value: String) : MainUiEvent
+    data class DescriptionChanged(val value: String) : MainUiEvent
+    data class TypeChanged(val type: TransactionType) : MainUiEvent
+    data class AddTransaction(val transaction: Transaction) : MainUiEvent
+    data object InvalidTransaction : MainUiEvent
+    data object AmountTooLarge : MainUiEvent
 }
