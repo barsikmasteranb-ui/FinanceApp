@@ -12,13 +12,13 @@ internal data class MainUiState(
 // Типы транзакций
 internal enum class TransactionType {
     INCOME,
-    EXPENSE
+    EXPENSE,
 }
 
 // Модель самой транзакции
 internal data class Transaction(
     val type: TransactionType,
-    val amount: Int
+    val amount: Int,
 )
 
 // События, которые приходят от UI
@@ -29,7 +29,7 @@ internal sealed interface MainUiEvent {
 // Reducer — чистая функция обновления состояния
 internal fun reduce(
     state: MainUiState,
-    event: MainUiEvent
+    event: MainUiEvent,
 ): MainUiState = when (event) {
     is MainUiEvent.AddTransaction -> {
         val transaction = event.transaction
@@ -44,7 +44,7 @@ internal fun reduce(
 
         state.copy(
             balance = state.balance + change,
-            transactionCount = state.transactionCount + 1
+            transactionCount = state.transactionCount + 1,
         )
     }
 }

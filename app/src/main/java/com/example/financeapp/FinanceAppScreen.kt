@@ -55,7 +55,7 @@ internal fun FinanceAppScreen() {
                 text = stringResource(
                     R.string.balance_summary,
                     state.balance,
-                    state.transactionCount
+                    state.transactionCount,
                 ),
                 style = MaterialTheme.typography.headlineSmall,
             )
