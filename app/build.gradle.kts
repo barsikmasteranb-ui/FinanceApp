@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.ksp)
 }
 
 detekt {
@@ -35,8 +36,8 @@ val openDetektReport by tasks.registering(Exec::class) {
 
     onlyIf("Detekt reported issues") {
         htmlFile.isFile &&
-            xmlFile.isFile &&
-            xmlFile.readText().contains("<error ")
+                xmlFile.isFile &&
+                xmlFile.readText().contains("<error ")
     }
 
     when {
@@ -85,10 +86,15 @@ android {
 }
 
 dependencies {
+    implementation("org.jetbrains.kotlin:kotlin-stdlib")
     detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:${libs.versions.detekt.get()}")
 
-    val composeBom = platform(libs.androidx.compose.bom)
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 
+    val composeBom = platform(libs.androidx.compose.bom)
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation(composeBom)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -100,4 +106,8 @@ dependencies {
     androidTestImplementation(composeBom)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.navigation.compose)
 }
+
