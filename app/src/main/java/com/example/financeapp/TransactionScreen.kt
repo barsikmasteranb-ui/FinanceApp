@@ -40,14 +40,17 @@ internal fun TransactionScreen(viewModel: TransactionViewModel = viewModel()) {
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            HeaderSection(balance = state.balance, transactionCount = state.transactionCount)
+            HeaderSection(balance = state.balance, transactionCount = state.transactionCount, isLoading = state.isLoading)
+
             FormSection(
                 state = state,
+                isEnabled = state.isDatabaseReady && !state.isSaving,
                 onDescriptionChange = { viewModel.onEvent(MainUiEvent.DescriptionChanged(it)) },
                 onAmountChange = { viewModel.onEvent(MainUiEvent.AmountChanged(it)) },
                 onTypeChange = { viewModel.onEvent(MainUiEvent.TypeChanged(it)) },
                 onAddClick = { viewModel.addTransaction() },
             )
+
             if (state.error != null) {
                 ErrorSection(error = state.error)
             }
@@ -60,7 +63,7 @@ internal fun TransactionScreen(viewModel: TransactionViewModel = viewModel()) {
 
 @Composable
 @Suppress("FunctionNaming")
-private fun HeaderSection(balance: Int, transactionCount: Int) {
+private fun HeaderSection(balance: Int, transactionCount: Int, isLoading: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(R.string.transaction_title), style = MaterialTheme.typography.headlineSmall)
         Text(
@@ -70,6 +73,9 @@ private fun HeaderSection(balance: Int, transactionCount: Int) {
                 transactionCount,
             ),
         )
+        if (isLoading) {
+            Text(stringResource(R.string.transaction_loading))
+        }
     }
 }
 
@@ -77,6 +83,7 @@ private fun HeaderSection(balance: Int, transactionCount: Int) {
 @Suppress("FunctionNaming")
 private fun FormSection(
     state: MainUiState,
+    isEnabled: Boolean,
     onDescriptionChange: (String) -> Unit,
     onAmountChange: (String) -> Unit,
     onTypeChange: (TransactionType) -> Unit,
@@ -88,6 +95,7 @@ private fun FormSection(
             onValueChange = onDescriptionChange,
             label = { Text(stringResource(R.string.transaction_description)) },
             modifier = Modifier.fillMaxWidth(),
+            enabled = isEnabled,
         )
         OutlinedTextField(
             value = state.amount,
@@ -95,20 +103,23 @@ private fun FormSection(
             label = { Text(stringResource(R.string.transaction_amount)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
+            enabled = isEnabled,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = state.type == TransactionType.EXPENSE,
                 onClick = { onTypeChange(TransactionType.EXPENSE) },
                 label = { Text(stringResource(R.string.transaction_expense)) },
+                enabled = isEnabled,
             )
             FilterChip(
                 selected = state.type == TransactionType.INCOME,
                 onClick = { onTypeChange(TransactionType.INCOME) },
                 label = { Text(stringResource(R.string.transaction_income)) },
+                enabled = isEnabled,
             )
         }
-        Button(onClick = onAddClick, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onAddClick, modifier = Modifier.fillMaxWidth(), enabled = isEnabled) {
             Text(stringResource(R.string.transaction_add))
         }
     }
@@ -122,6 +133,7 @@ private fun ErrorSection(error: TransactionError) {
             when (error) {
                 TransactionError.INVALID_INPUT -> R.string.transaction_invalid_input
                 TransactionError.AMOUNT_TOO_LARGE -> R.string.transaction_amount_too_large
+                TransactionError.DATABASE_ERROR -> R.string.transaction_database_error
             },
         ),
         color = MaterialTheme.colorScheme.error,

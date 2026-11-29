@@ -5,6 +5,9 @@
 
     <string name="balance_summary">Баланс: %1$d ₽\nОпераций: %2$d</string>
 
+    <string name="transaction_loading">Загрузка операций…</string>
+    <string name="transaction_database_error">Не удалось прочитать или сохранить операции</string>
+
     <string name="transaction_title">Новая транзакция</string>
     <string name="transaction_description">Описание</string>
     <string name="transaction_amount">Сумма, ₽</string>
