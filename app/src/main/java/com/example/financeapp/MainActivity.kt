@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                 )
-                TransactionScreen(viewModel = viewModel)
+                FinanceNavigation(transactionViewModel = viewModel)
             }
         }
     }

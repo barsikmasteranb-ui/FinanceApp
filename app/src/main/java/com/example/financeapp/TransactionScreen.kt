@@ -20,16 +20,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 @Suppress("FunctionNaming")
-internal fun TransactionScreen(viewModel: TransactionViewModel = viewModel()) {
+internal fun TransactionScreen(viewModel: TransactionViewModel, showBalance: Boolean, onOpenSettings: () -> Unit) {
     val state = viewModel.uiState
 
     Surface(modifier = Modifier.fillMaxSize()) {
@@ -40,20 +40,23 @@ internal fun TransactionScreen(viewModel: TransactionViewModel = viewModel()) {
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            HeaderSection(
-                balance = state.balance,
-                transactionCount = state.transactionCount,
-                isLoading = state.isLoading,
+            Text(
+                text = stringResource(R.string.transaction_title),
+                style = MaterialTheme.typography.headlineSmall,
             )
+            TextButton(onClick = onOpenSettings) {
+                Text(stringResource(R.string.settings_title))
+            }
+            if (showBalance) {
+                Text(stringResource(R.string.balance_summary, state.balance, state.transactionCount))
+            } else {
+                Text(stringResource(R.string.transaction_count, state.transactionCount))
+            }
+            if (state.isLoading) {
+                Text(stringResource(R.string.transaction_loading))
+            }
 
-            FormSection(
-                state = state,
-                isEnabled = state.isDatabaseReady && !state.isSaving,
-                onDescriptionChange = { viewModel.onEvent(MainUiEvent.DescriptionChanged(it)) },
-                onAmountChange = { viewModel.onEvent(MainUiEvent.AmountChanged(it)) },
-                onTypeChange = { viewModel.onEvent(MainUiEvent.TypeChanged(it)) },
-                onAddClick = { viewModel.addTransaction() },
-            )
+            TransactionForm(viewModel = viewModel, state = state)
 
             if (state.error != null) {
                 ErrorSection(error = state.error)
@@ -67,43 +70,20 @@ internal fun TransactionScreen(viewModel: TransactionViewModel = viewModel()) {
 
 @Composable
 @Suppress("FunctionNaming")
-private fun HeaderSection(balance: Int, transactionCount: Int, isLoading: Boolean) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(stringResource(R.string.transaction_title), style = MaterialTheme.typography.headlineSmall)
-        Text(
-            text = stringResource(
-                R.string.balance_summary,
-                balance,
-                transactionCount,
-            ),
-        )
-        if (isLoading) {
-            Text(stringResource(R.string.transaction_loading))
-        }
-    }
-}
+private fun TransactionForm(viewModel: TransactionViewModel, state: MainUiState) {
+    val isEnabled = state.isDatabaseReady && !state.isSaving
 
-@Composable
-@Suppress("FunctionNaming")
-private fun FormSection(
-    state: MainUiState,
-    isEnabled: Boolean,
-    onDescriptionChange: (String) -> Unit,
-    onAmountChange: (String) -> Unit,
-    onTypeChange: (TransactionType) -> Unit,
-    onAddClick: () -> Unit,
-) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         OutlinedTextField(
             value = state.description,
-            onValueChange = onDescriptionChange,
+            onValueChange = { viewModel.onEvent(MainUiEvent.DescriptionChanged(it)) },
             label = { Text(stringResource(R.string.transaction_description)) },
             modifier = Modifier.fillMaxWidth(),
             enabled = isEnabled,
         )
         OutlinedTextField(
             value = state.amount,
-            onValueChange = onAmountChange,
+            onValueChange = { viewModel.onEvent(MainUiEvent.AmountChanged(it)) },
             label = { Text(stringResource(R.string.transaction_amount)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
@@ -112,18 +92,22 @@ private fun FormSection(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = state.type == TransactionType.EXPENSE,
-                onClick = { onTypeChange(TransactionType.EXPENSE) },
+                onClick = { viewModel.onEvent(MainUiEvent.TypeChanged(TransactionType.EXPENSE)) },
                 label = { Text(stringResource(R.string.transaction_expense)) },
                 enabled = isEnabled,
             )
             FilterChip(
                 selected = state.type == TransactionType.INCOME,
-                onClick = { onTypeChange(TransactionType.INCOME) },
+                onClick = { viewModel.onEvent(MainUiEvent.TypeChanged(TransactionType.INCOME)) },
                 label = { Text(stringResource(R.string.transaction_income)) },
                 enabled = isEnabled,
             )
         }
-        Button(onClick = onAddClick, modifier = Modifier.fillMaxWidth(), enabled = isEnabled) {
+        Button(
+            onClick = { viewModel.addTransaction() },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = isEnabled,
+        ) {
             Text(stringResource(R.string.transaction_add))
         }
     }
