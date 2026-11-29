@@ -9,44 +9,34 @@ internal class TransactionViewModel : ViewModel() {
     var uiState by mutableStateOf(MainUiState())
         private set
 
-    // Шаг 13: Вход для событий
     fun onEvent(event: MainUiEvent) {
         uiState = reduce(uiState, event)
     }
 
     fun addTransaction() {
         val description = uiState.description.trim()
+        val amount = uiState.amount.toIntOrNull()
 
-        // Шаг 22: Проверка на пустые поля
         if (uiState.amount.isEmpty() || description.isEmpty()) {
             onEvent(MainUiEvent.InvalidTransaction)
-            return
-        }
-
-        // Шаг 23: Проверка на слишком большую сумму и ноль
-        val amount = uiState.amount.toIntOrNull()
-        if (amount == null) {
+        } else if (amount == null) {
             onEvent(MainUiEvent.AmountTooLarge)
-            return
-        }
-        if (amount <= 0) {
+        } else if (amount <= 0) {
             onEvent(MainUiEvent.InvalidTransaction)
-            return
-        }
-
-        onEvent(
-            MainUiEvent.AddTransaction(
-                Transaction(
-                    amount = amount,
-                    type = uiState.type,
-                    description = description,
+        } else {
+            onEvent(
+                MainUiEvent.AddTransaction(
+                    Transaction(
+                        amount = amount,
+                        type = uiState.type,
+                        description = description,
+                    ),
                 ),
-            ),
-        )
+            )
+        }
     }
 
     private fun reduce(state: MainUiState, event: MainUiEvent): MainUiState = when (event) {
-
         is MainUiEvent.AmountChanged -> {
             if (event.value.all(Char::isDigit)) {
                 state.copy(amount = event.value, error = null)
@@ -63,7 +53,6 @@ internal class TransactionViewModel : ViewModel() {
             state.copy(type = event.type, error = null)
         }
 
-        // Шаги 19-21: Добавление успешной транзакции в состояние
         is MainUiEvent.AddTransaction -> {
             val transaction = event.transaction
             val nextBalance = state.balance + if (transaction.type == TransactionType.INCOME) {
@@ -72,7 +61,6 @@ internal class TransactionViewModel : ViewModel() {
                 -transaction.amount
             }
 
-            // Шаг 21: Запись успешной операции
             state.copy(
                 amount = "",
                 description = "",
@@ -86,6 +74,7 @@ internal class TransactionViewModel : ViewModel() {
         MainUiEvent.InvalidTransaction -> {
             state.copy(error = TransactionError.INVALID_INPUT)
         }
+
         MainUiEvent.AmountTooLarge -> {
             state.copy(error = TransactionError.AMOUNT_TOO_LARGE)
         }

@@ -29,9 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 @Suppress("FunctionNaming")
-internal fun TransactionScreen(
-    viewModel: TransactionViewModel = viewModel(),
-) {
+internal fun TransactionScreen(viewModel: TransactionViewModel = viewModel()) {
     val state = viewModel.uiState
 
     Surface(modifier = Modifier.fillMaxSize()) {
@@ -42,78 +40,110 @@ internal fun TransactionScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Шаг 30: Заголовок и баланс
-            Text(stringResource(R.string.transaction_title), style = MaterialTheme.typography.headlineSmall)
-            Text(
-                stringResource(
-                    R.string.balance_summary,
-                    state.balance, state.transactionCount,
-                ),
+            HeaderSection(balance = state.balance, transactionCount = state.transactionCount)
+            FormSection(
+                state = state,
+                onDescriptionChange = { viewModel.onEvent(MainUiEvent.DescriptionChanged(it)) },
+                onAmountChange = { viewModel.onEvent(MainUiEvent.AmountChanged(it)) },
+                onTypeChange = { viewModel.onEvent(MainUiEvent.TypeChanged(it)) },
+                onAddClick = { viewModel.addTransaction() },
             )
-
-            OutlinedTextField(
-                value = state.description,
-                onValueChange = {
-                    viewModel.onEvent(MainUiEvent.DescriptionChanged(it))
-                },
-                label = { Text(stringResource(R.string.transaction_description)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = state.amount,
-                onValueChange = { viewModel.onEvent(MainUiEvent.AmountChanged(it)) },
-                label = { Text(stringResource(R.string.transaction_amount)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = state.type == TransactionType.EXPENSE,
-                    onClick = { viewModel.onEvent(MainUiEvent.TypeChanged(TransactionType.EXPENSE)) },
-                    label = { Text(stringResource(R.string.transaction_expense)) },
-                )
-                FilterChip(
-                    selected = state.type == TransactionType.INCOME,
-                    onClick = { viewModel.onEvent(MainUiEvent.TypeChanged(TransactionType.INCOME)) },
-                    label = { Text(stringResource(R.string.transaction_income)) },
-                )
-            }
-
-            Button(
-                onClick = { viewModel.addTransaction() },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.transaction_add))
-            }
-
-            // Вывод ошибки
             if (state.error != null) {
-                Text(
-                    text = stringResource(
-                        when (state.error) {
-                            TransactionError.INVALID_INPUT -> R.string.transaction_invalid_input
-                            TransactionError.AMOUNT_TOO_LARGE -> R.string.transaction_amount_too_large
-                        },
-                    ),
-                    color = MaterialTheme.colorScheme.error,
-                )
+                ErrorSection(error = state.error)
             }
-
             if (state.transactions.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(24.dp))
-                Text(stringResource(R.string.transaction_history), style = MaterialTheme.typography.titleMedium)
-
-                state.transactions.reversed().forEach { transaction ->
-                    val formatRes = if (transaction.type == TransactionType.INCOME) {
-                        R.string.transaction_history_income
-                    } else {
-                        R.string.transaction_history_expense
-                    }
-                    Text(stringResource(formatRes, transaction.description, transaction.amount))
-                }
+                HistorySection(transactions = state.transactions)
             }
+        }
+    }
+}
+
+@Composable
+@Suppress("FunctionNaming")
+private fun HeaderSection(balance: Int, transactionCount: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(stringResource(R.string.transaction_title), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            text = stringResource(
+                R.string.balance_summary,
+                balance,
+                transactionCount,
+            ),
+        )
+    }
+}
+
+@Composable
+@Suppress("FunctionNaming")
+private fun FormSection(
+    state: MainUiState,
+    onDescriptionChange: (String) -> Unit,
+    onAmountChange: (String) -> Unit,
+    onTypeChange: (TransactionType) -> Unit,
+    onAddClick: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        OutlinedTextField(
+            value = state.description,
+            onValueChange = onDescriptionChange,
+            label = { Text(stringResource(R.string.transaction_description)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = state.amount,
+            onValueChange = onAmountChange,
+            label = { Text(stringResource(R.string.transaction_amount)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = state.type == TransactionType.EXPENSE,
+                onClick = { onTypeChange(TransactionType.EXPENSE) },
+                label = { Text(stringResource(R.string.transaction_expense)) },
+            )
+            FilterChip(
+                selected = state.type == TransactionType.INCOME,
+                onClick = { onTypeChange(TransactionType.INCOME) },
+                label = { Text(stringResource(R.string.transaction_income)) },
+            )
+        }
+        Button(onClick = onAddClick, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.transaction_add))
+        }
+    }
+}
+
+@Composable
+@Suppress("FunctionNaming")
+private fun ErrorSection(error: TransactionError) {
+    Text(
+        text = stringResource(
+            when (error) {
+                TransactionError.INVALID_INPUT -> R.string.transaction_invalid_input
+                TransactionError.AMOUNT_TOO_LARGE -> R.string.transaction_amount_too_large
+            },
+        ),
+        color = MaterialTheme.colorScheme.error,
+    )
+}
+
+@Composable
+@Suppress("FunctionNaming")
+private fun HistorySection(transactions: List<Transaction>) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            stringResource(R.string.transaction_history),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        transactions.reversed().forEach { transaction ->
+            val formatRes = if (transaction.type == TransactionType.INCOME) {
+                R.string.transaction_history_income
+            } else {
+                R.string.transaction_history_expense
+            }
+            Text(stringResource(formatRes, transaction.description, transaction.amount))
         }
     }
 }
